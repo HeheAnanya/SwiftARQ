@@ -1,4 +1,5 @@
-import hashlib, socket, random
+import hashlib, socket
+import packet, simulator
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.bind(("127.0.0.1", 9000))
@@ -8,22 +9,26 @@ expected = 0
 with open("received.bin", "wb") as f:
     while True:
         try:
-            packet, addr = sock.recvfrom(2048)
+            raw, addr = sock.recvfrom(2048)
         except socket.timeout:
             break
-        # if random.random() > 0.1:
-        #     sock.sendto(packet[:4], addr)
-        number = int.from_bytes(packet[:4], "big")
-        data = packet[4:]
+        except ConnectionResetError:
+            continue
 
-        if number == expected:
-            if data:
+        msg = packet.parse(raw)
+        if msg is None:
+            continue
+        ptype, seq, data = msg
+
+        if seq == expected:
+            if ptype == packet.DATA:
                 f.write(data)
                 h.update(data)
-            else:
+            elif ptype == packet.END:
                 sock.settimeout(3)
             expected += 1
-        if random.random() > 0.1:
-            sock.sendto(packet[:4], addr)
+
+        if seq < expected:
+            simulator.send(sock, packet.make(packet.ACK, seq), addr)
 
 print("Received hash:", h.hexdigest())
