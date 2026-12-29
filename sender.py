@@ -15,7 +15,7 @@ def send_reliably(ptype, seq, data=b""):
                 return
         except (socket.timeout, ConnectionResetError):
             print("Resend", seq)
-    sys.exit("Receiver se jawab nahi aaya")
+    sys.exit("No response from receiver")
 
 seq = 0
 with open(sys.argv[1], "rb") as f:
