@@ -1,0 +1,5 @@
+*.bin
+big.txt
+venv/
+__pycache__/
+cwnd.csv
