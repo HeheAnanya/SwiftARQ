@@ -8,7 +8,7 @@ h = hashlib.sha256()
 with open(sys.argv[1], "rb") as f:
     while chunk := f.read(1024):
         h.update(chunk)
-        if random.random() > 0.1:      # naya
+        if random.random() > 0.1:     
             sock.sendto(chunk, ADDR)  
         time.sleep(0.001)
 
