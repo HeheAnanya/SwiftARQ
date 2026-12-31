@@ -18,6 +18,14 @@ SwiftARQ adds reliability on top of UDP:
 
 ## Key points
 
+Sender                      Receiver
+  | -- DATA 0 ------------>  |  write
+  | <----------- ACK 0 ----  |
+  | -- DATA 1 ----X          |  lost
+  |      (timeout)           |
+  | -- DATA 1 ------------>  |  write
+  | <----------- ACK 1 ----  |
+
 - Stop-and-Wait, Go-Back-N and Selective Repeat.
 - A sender with slow start, AIMD and RTT-based timeout.
 - A simulator for loss, corruption and reordering.
